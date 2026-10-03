@@ -1,0 +1,20 @@
+use Biblioteca;
+alter table Biblios auto_increment=1402;
+select * from Autori where Autore like "%Williams%";
+select * from Biblios where Titolo like "%condannato";
+alter table Biblios add foreign key(IdLibroKey) References RegistroLibri(IdLibroKey);
+
+Use Biblioteca;
+Select * from Biblios  where Titolo like "%Machine";
+
+Alter table Codici_Libri auto_Increment=2588;
+SET FOREIGN_KEY_CHECKS=1;
+
+Use Biblioteca;
+SET FOREIGN_KEY_CHECKS=0;
+Alter table Biblios auto_increment=1404;
+ALTER TABLE BibliotecaLibri auto_increment=1999;
+Alter Table AutoriLibri auto_increment=1816;
+Alter Table Discipline_Libri auto_increment=3005;
+Alter Table SottoTitoloLibro auto_increment=4;
+SET FOREIGN_KEY_CHECKS=1;

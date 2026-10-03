@@ -1,0 +1,23 @@
+<style>
+  .campiform {
+  width: 105mm; 
+  font-family: verdana, tahoma, arial; 
+  color: black; 
+  font-size: 8px;
+  border-style: solid; 
+  border-color: #006699; 
+  border-width: 1; 
+  background: #f0f0f0;
+  }
+.linkcell
+{
+width: 105mm; 
+  font-family: verdana, tahoma, arial; 
+  color: black; 
+  font-size: 8px;
+  border-style: solid; 
+  border-color: #006699; 
+  border-width: 1; 
+  background: #f0f0f0;
+}
+  </style>

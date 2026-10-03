@@ -1,0 +1,76 @@
+<?php
+include("funzioni/funzioni.php");
+$IdArticolo=$_GET["IdArticolo"];
+//include("articoli_menu.php");
+$articoli = mysqli_query("Select * from articoli Where IdArticolo=$IdArticolo");
+$autori_articoli=mysqli_query("Select * From AutoriArticoli where IdArticolo=$IdArticolo");
+$lista_autori=elenco_autori($autori_articoli);
+print '<table width=100% align=center cellpadding=0 cellspacing=0>';
+// Visualizzazione degli articoli
+
+$record=mysqli_fetch_array($articoli);
+
+// Ricerca Lingua
+$IdLingua=$record[IdLingua];
+$Disciplina=$record[IdDisciplina];
+$qry_Disciplina=mysqli_query("Select IdDisciplina, Disciplina from Disciplina where IdDisciplina=$Disciplina");
+$Disciplina=mysqli_fetch_array($qry_Disciplina);
+$lingua=mysqli_query("Select * from tabellalingue where IdLingua=$IdLingua");
+$language=mysqli_fetch_array($lingua);
+print "<tr>";
+print "<td>";
+print "Autori: ".$lista_autori;
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Numero:".$record[Numero];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Titolo:".$record[Titolo];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Parte:".$record[Parte];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Disciplina:".$Disciplina[Disciplina];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Lingua:".$language[Cod_Lingua];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Pagina:".$record[Pagina];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Pagine: ".$record[Pagine];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Reperibile:".$record[Reperibile];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Disponibile:".$record[Disponibile];
+print "</td>";
+print "</tr>";
+print "<tr>";
+print "<td bgcolor=$colore>";
+print "Archiviato:".$record[Archiviato];
+print "</td>";
+print "</tr>";
+print "</table>";
+?>

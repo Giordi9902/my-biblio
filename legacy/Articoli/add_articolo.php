@@ -1,0 +1,71 @@
+<?php
+include("dbconnect_biblio.php");
+include("funzioni/funzioni.php");
+$IdRivista=$_POST["Inventario"];
+$IdTestata=$_POST["Testata"];
+$numero=$_POST["numero"];
+$Sezione=$_POST["Sezione"];
+$titolo=$_POST["titolo"];
+$parte=$_POST["parte"];
+$IdDisciplina=$_POST["Disciplina"];
+$IdLingua=$_POST["lingua"];
+$pagina=$_POST["pagina"];
+$pagine=$_POST["pagine"];
+$reperibile=$_POST["reperibile"];
+$disponibile=$_POST["disponibile"];
+$archiviato=$_POST["archiviato"];
+$data_inserimento=date("Y-m-d");
+$ora_inserimento=date("H:i:s");
+$Autori=$_POST["Autori"];
+if (!esiste_articolo($titolo,$IdRivista,$pagina))
+{
+$qry_ins_articolo="insert into articoli
+(
+IdRivista,
+IdTestata,
+Numero,
+IdSezione,
+Titolo,
+Parte,
+IdDisciplina,
+IdLingua,
+Pagina,
+Pagine,
+Reperibile,
+Disponibile,
+Archiviato,
+DataInserimento,
+OraInserimento
+)
+values
+(
+'$IdRivista',
+'$IdTestata',
+'$numero',
+'$Sezione',
+'$titolo',
+'$parte',
+'$IdDisciplina',
+'$IdLingua',
+'$pagina',
+'$pagine',
+'$reperibile',
+'$disponibile',
+'$archiviato',
+'$data_inserimento',
+'$ora_inserimento')";
+mysqli_query($qry_ins_articolo);
+$IdArticolo=mysqli_insert_id();
+for ($i=0; $i<count($Autori); $i++)
+{
+$IdAutore=$Autori[$i];
+$qry_ins_autori="Insert into AutoriArticoli (IdAutore,IdArticolo) values ('$IdAutore','$IdArticolo')";
+mysqli_query($qry_ins_autori);
+}
+msg_goback("Articolo inserito con successo nella tabella Articoli");
+}
+else
+{
+msg_goback("Articolo già presente: inserimento non autorizzato");
+}
+?>

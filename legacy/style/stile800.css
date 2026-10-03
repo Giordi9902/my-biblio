@@ -1,0 +1,49 @@
+  .campiform {
+  width: 100mm; 
+  font-family: verdana, tahoma, arial; 
+  color: black; 
+  font-size: 11px;
+  border-style: solid; 
+  border-color: #006699; 
+  border-width: 1;
+  background: #f0f0f0;
+  }
+  .areatext {
+  width: 100mm; 
+  height: 60mm;
+  font-family: verdana, tahoma, arial; 
+  color: black; 
+  font-size: 11px;
+  border-style: solid; 
+  border-color: #006699; 
+  border-width: 1;
+  background: #f0f0f0;
+  }
+  .principale {
+ font-family: Verdana, Arial, Helvetica, sans-serif;
+ font-size: 11px;
+ }
+ .secondario {
+ font-family: Verdana, Arial, Helvetica, sans-serif;
+ font-size: 11px;
+ }
+.campiposta {
+  width: 30mm;
+  font-family: verdana, tahoma, arial;
+  color: black;
+  font-size: 11px;
+  border-style: solid;
+  border-color: #006699;
+  border-width: 1;
+  background: #f0f0f0;
+  }
+  .sceltasezione {
+  width: 45mm;
+  font-family: verdana, tahoma, arial;
+  color: black;
+  font-size: 11px;
+  border-style: solid;
+  border-color: #006699;
+  border-width: 1;
+  background: #f0f0f0; 
+  }

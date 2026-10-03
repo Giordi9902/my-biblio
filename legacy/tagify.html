@@ -1,0 +1,32 @@
+<!-- Includi Tagify -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css">
+<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
+
+<label for="autori">Autori:</label>
+<input name='autori' id="autori" placeholder="Scrivi e seleziona autori esistenti o nuovi...">
+<script>
+  var input = document.querySelector('input[name=autori]');
+  var tagify = new Tagify(input, {
+    whitelist: [],
+    maxTags: 10,
+    enforceWhitelist: false, // puoi inserire nuovi autori se non esistono
+    dropdown: {
+      maxItems: 20,
+      classname: "tags-look",
+      enabled: 0,
+      closeOnSelect: false
+    }
+  });
+
+  // Autocomplete dinamico
+  tagify.on('input', function(e){
+    var value = e.detail.value;
+
+    fetch("ajax_autori.php?query=" + encodeURIComponent(value))
+      .then(RES => RES.json())
+      .then(function(whitelist){
+        tagify.settings.whitelist = whitelist;
+        tagify.dropdown.show.call(tagify, value);
+      });
+  });
+</script>

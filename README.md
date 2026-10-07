@@ -3,7 +3,7 @@
 Gestionale per biblioteche in PHP: catalogo di libri e copie fisiche, autori ed editori,
 utenti con ruoli e prestiti.
 
-Questo repository accompagna la rassegna **"My Biblio: un progetto dall'inizio alla fine"**
+Questo repository accompagna la rassegna **"Costruire il gestionale della mia biblioteca"**
 su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, …).
 
 ## Stato

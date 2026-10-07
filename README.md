@@ -8,6 +8,7 @@ su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, 
 
 ## Stato
 
-Fase 01: punto di partenza. La vecchia versione procedurale è conservata, come riferimento,
-nel branch `legacy` (con le credenziali oscurate). Il codice nuovo comincia dalla fase 07,
-dopo i requisiti, i casi d'uso, il modello dei dati e l'architettura.
+Fase 02: requisiti e glossario in [`docs/requisiti.md`](docs/requisiti.md).
+La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
+credenziali oscurate). Il codice nuovo comincia dalla fase 07, dopo i requisiti, i casi d'uso,
+il modello dei dati e l'architettura.

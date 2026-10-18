@@ -8,8 +8,10 @@ su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, 
 
 ## Stato
 
-Fase 03: requisiti e glossario in [`docs/requisiti.md`](docs/requisiti.md), casi d'uso e scenari in
-[`docs/casi-uso.md`](docs/casi-uso.md).
+Documentazione di progetto in [`docs/`](docs/):
+[requisiti](docs/requisiti.md), [casi d'uso](docs/casi-uso.md),
+[modello di dominio e classi](docs/modello.md).
+
 La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
 credenziali oscurate). Il codice nuovo comincia dalla fase 07, dopo i requisiti, i casi d'uso,
 il modello dei dati e l'architettura.

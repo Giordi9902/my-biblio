@@ -10,7 +10,8 @@ su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, 
 
 Documentazione di progetto in [`docs/`](docs/):
 [requisiti](docs/requisiti.md), [casi d'uso](docs/casi-uso.md),
-[modello di dominio e classi](docs/modello.md), [database](docs/database.md).
+[modello di dominio e classi](docs/modello.md), [database](docs/database.md),
+[architettura](docs/architettura.md) e [decisioni (ADR)](docs/adr/).
 
 La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
 credenziali oscurate). Il codice nuovo comincia dalla fase 07, dopo i requisiti, i casi d'uso,

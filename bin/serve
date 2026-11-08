@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Server di sviluppo su http://localhost:8000. Le sessioni vanno in var/ (scrivibile senza sudo).
+cd "$(dirname "$0")/.." || exit 1
+exec php -d session.save_path="$PWD/var" -S "${HOST:-localhost}:${PORT:-8000}" -t public

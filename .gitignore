@@ -9,3 +9,7 @@
 .vscode/
 *.swp
 .DS_Store
+
+# File generati in esecuzione (sessioni del server di sviluppo, log, cache)
+/var/*
+!/var/.gitkeep

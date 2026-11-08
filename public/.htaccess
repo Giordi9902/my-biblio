@@ -1,0 +1,4 @@
+# Apache: ogni richiesta che non è un file esistente va al front controller.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

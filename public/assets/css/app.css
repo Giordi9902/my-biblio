@@ -1,0 +1,3 @@
+/* Stili dell'applicazione, sopra Bootstrap. */
+.navbar-brand { letter-spacing: .02em; }
+.table td, .table th { vertical-align: middle; }

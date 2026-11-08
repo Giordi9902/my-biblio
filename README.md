@@ -13,6 +13,15 @@ Documentazione di progetto in [`docs/`](docs/):
 [modello di dominio e classi](docs/modello.md), [database](docs/database.md),
 [architettura](docs/architettura.md) e [decisioni (ADR)](docs/adr/).
 
+## Avvio in sviluppo
+
+Servono PHP 8.1+ con `pdo_mysql`, Composer e MySQL 8 (o MariaDB 10.6+).
+
+```bash
+composer install
+cp .env.example .env     # e imposta le credenziali del database
+bin/serve                # http://localhost:8000
+```
+
 La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
-credenziali oscurate). Il codice nuovo comincia dalla fase 07, dopo i requisiti, i casi d'uso,
-il modello dei dati e l'architettura.
+credenziali oscurate).

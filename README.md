@@ -20,6 +20,8 @@ Servono PHP 8.1+ con `pdo_mysql`, Composer e MySQL 8 (o MariaDB 10.6+).
 ```bash
 composer install
 cp .env.example .env     # e imposta le credenziali del database
+php bin/migrate.php      # crea o aggiorna le tabelle
+mysql biblio < database/demo.sql   # facoltativo: dati di esempio
 bin/serve                # http://localhost:8000
 ```
 

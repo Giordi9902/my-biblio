@@ -8,11 +8,13 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/app.css">
+    <meta name="csrf-token" content="<?= e(\MyBiblio\Http\Csrf::token()) ?>">
 </head>
 <body class="d-flex flex-column min-vh-100">
 <a class="visually-hidden-focusable" href="#contenuto">Vai al contenuto</a>
 <?= \MyBiblio\Core\View::render('layout/menu', get_defined_vars(), null) ?>
 <main id="contenuto" class="container my-4 flex-grow-1">
+    <?= \MyBiblio\Core\View::render('layout/flash', [], null) ?>
     <?= $contenuto ?>
 </main>
 <footer class="border-top py-3 text-center text-body-secondary small">

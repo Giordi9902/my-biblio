@@ -22,6 +22,7 @@ composer install
 cp .env.example .env     # e imposta le credenziali del database
 php bin/migrate.php      # crea o aggiorna le tabelle
 mysql biblio < database/demo.sql   # facoltativo: dati di esempio
+php bin/crea-admin.php tu@esempio.it Nome Cognome   # stampa il link per la password
 bin/serve                # http://localhost:8000
 ```
 

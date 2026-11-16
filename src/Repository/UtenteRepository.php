@@ -33,4 +33,34 @@ final class UtenteRepository extends Repository
             'SELECT ' . self::CAMPI . ' FROM utenti u JOIN ruoli r ON r.id = u.ruolo_id ORDER BY u.cognome, u.nome'
         )->fetchAll();
     }
+
+    /**
+     * Crea un utente. Con $passwordHash null l'utente imposterà la password con un link.
+     *
+     * @param array{nome: string, cognome: string, email: string} $dati
+     */
+    public static function crea(array $dati, ?string $passwordHash, string $ruolo = 'base'): int
+    {
+        $pdo = self::pdo();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare(
+                "INSERT INTO utenti (numero_tessera, nome, cognome, email, password_hash, ruolo_id)
+                 VALUES (LEFT(REPLACE(UUID(), '-', ''), 20), ?, ?, ?, ?, (SELECT id FROM ruoli WHERE nome = ?))"
+            )->execute([trim($dati['nome']), trim($dati['cognome']), mb_strtolower(trim($dati['email'])), $passwordHash, $ruolo]);
+            $id = (int) $pdo->lastInsertId();
+            // La tessera è un numero leggibile ricavato dall'id: T-000042.
+            $pdo->prepare('UPDATE utenti SET numero_tessera = ? WHERE id = ?')->execute([sprintf('T-%06d', $id), $id]);
+            $pdo->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public static function impostaPassword(int $id, string $passwordHash): void
+    {
+        self::pdo()->prepare('UPDATE utenti SET password_hash = ? WHERE id = ?')->execute([$passwordHash, $id]);
+    }
 }

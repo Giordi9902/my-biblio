@@ -8,7 +8,10 @@
         </button>
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/libri">Catalogo</a></li>
+                <?php if (($utente['ruolo'] ?? null) === 'admin'): ?>
+                    <li class="nav-item"><a class="nav-link" href="/admin">Amministrazione</a></li>
+                <?php endif; ?>
             </ul>
             <ul class="navbar-nav">
                 <?php if ($utente === null): ?>

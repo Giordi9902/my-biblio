@@ -95,4 +95,70 @@ final class LibroRepository extends Repository
         $st->execute([$libroId]);
         return $st->fetchAll();
     }
+
+    public static function idPerIsbn(string $isbn): ?int
+    {
+        $st = self::pdo()->prepare('SELECT id FROM libri WHERE isbn = ?');
+        $st->execute([$isbn]);
+        $id = $st->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
+    /**
+     * Inserisce o aggiorna un libro con i suoi contributi e, alla creazione, la prima copia:
+     * tutto in una transazione (RNF-04, UC-07 passo 6).
+     *
+     * @param array<string, mixed>       $libro
+     * @param list<array{autore_id: int, ruolo_id: int}> $contributi
+     * @param array<string, mixed>|null  $copia
+     */
+    public static function salva(array $libro, array $contributi, ?array $copia = null, ?int $id = null): int
+    {
+        $pdo = self::pdo();
+        $campi = ['isbn', 'titolo', 'sottotitolo', 'editore_id', 'categoria_id', 'lingua_id', 'anno', 'pagine', 'descrizione'];
+        $valori = array_combine($campi, array_map(fn ($c) => $libro[$c] ?? null, $campi));
+        $pdo->beginTransaction();
+        try {
+            if ($id === null) {
+                $pdo->prepare('INSERT INTO libri (' . implode(', ', $campi) . ') VALUES (:'
+                    . implode(', :', $campi) . ')')->execute($valori);
+                $id = (int) $pdo->lastInsertId();
+            } else {
+                $set = implode(', ', array_map(fn ($c) => "$c = :$c", $campi));
+                $pdo->prepare("UPDATE libri SET $set WHERE id = :id")->execute($valori + ['id' => $id]);
+                $pdo->prepare('DELETE FROM contributi WHERE libro_id = ?')->execute([$id]);
+            }
+            $ins = $pdo->prepare('INSERT INTO contributi (libro_id, autore_id, ruolo_id, ordine) VALUES (?, ?, ?, ?)');
+            foreach (array_values($contributi) as $i => $c) {
+                $ins->execute([$id, $c['autore_id'], $c['ruolo_id'], $i + 1]);
+            }
+            if ($copia !== null) {
+                CopiaRepository::aggiungi($id, $copia);
+            }
+            $pdo->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Elimina il libro e le sue copie, solo se nessuna copia è mai stata prestata. */
+    public static function elimina(int $id): bool
+    {
+        $st = self::pdo()->prepare(
+            'SELECT COUNT(*) FROM prestiti p JOIN copie k ON k.id = p.copia_id WHERE k.libro_id = ?'
+        );
+        $st->execute([$id]);
+        if ((int) $st->fetchColumn() > 0) {
+            return false;
+        }
+        self::pdo()->prepare('DELETE FROM libri WHERE id = ?')->execute([$id]);
+        return true;
+    }
+
+    public static function conta(): int
+    {
+        return (int) self::pdo()->query('SELECT COUNT(*) FROM libri')->fetchColumn();
+    }
 }

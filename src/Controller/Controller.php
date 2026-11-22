@@ -29,4 +29,18 @@ abstract class Controller
     {
         header('Location: ' . $url, true, $stato);
     }
+
+    /**
+     * Il corpo della richiesta: JSON (chiamate fetch) oppure i campi di un form.
+     *
+     * @return array<string, mixed>
+     */
+    protected function corpo(): array
+    {
+        if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+            $dati = json_decode((string) file_get_contents('php://input'), true);
+            return is_array($dati) ? $dati : [];
+        }
+        return $_POST;
+    }
 }

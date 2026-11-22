@@ -28,6 +28,9 @@ $router->before('POST|PUT|PATCH|DELETE', '/.*', Csrf::middleware());
 $admin = Auth::ruolo('admin');
 $router->before('GET|POST', '/admin(/.*)?', $admin);
 $router->before('GET|POST|PUT|PATCH|DELETE', '/api/admin(/.*)?', $admin);
+$router->before('GET', '/libri/nuovo', $admin);
+$router->before('GET', '/libri/\d+/modifica', $admin);
+$router->before('POST|PUT|PATCH|DELETE', '/api/libri(/.*)?', $admin); // la lettura resta pubblica
 
 $router->get('/', 'HomeController@index');
 
@@ -41,6 +44,21 @@ $router->get('/password/recupero', 'AuthController@mostraRecupero');
 $router->post('/password/recupero', 'AuthController@recupero');
 $router->get('/password/([0-9a-f]{64})', 'AuthController@mostraImpostaPassword');
 $router->post('/password/([0-9a-f]{64})', 'AuthController@impostaPassword');
+
+// Catalogo (UC-01, UC-02, UC-07, UC-08)
+$router->get('/libri', 'CatalogoController@index');
+$router->get('/libri/nuovo', 'LibroController@nuovo');
+$router->get('/libri/(\d+)', 'CatalogoController@scheda');
+$router->get('/libri/(\d+)/modifica', 'LibroController@modifica');
+
+$router->get('/api/libri', 'LibroApiController@elenco');
+$router->get('/api/libri/(\d+)', 'LibroApiController@dettaglio');
+$router->post('/api/libri', 'LibroApiController@crea');
+$router->post('/api/libri/(\d+)', 'LibroApiController@aggiorna');
+$router->delete('/api/libri/(\d+)', 'LibroApiController@elimina');
+$router->post('/api/libri/(\d+)/copie', 'LibroApiController@aggiungiCopia');
+$router->post('/api/admin/autori', 'AutoreApiController@crea');
+$router->post('/api/admin/editori', 'EditoreApiController@crea');
 
 $router->get('/admin', 'AdminController@index');
 

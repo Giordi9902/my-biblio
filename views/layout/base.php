@@ -21,6 +21,7 @@
     <?= e(\MyBiblio\Core\Config::get('APP_NAME', 'My Biblio')) ?> · gestionale per piccole biblioteche
 </footer>
 <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
 <?php foreach ($script ?? [] as $s): ?>
 <script src="<?= e($s) ?>"></script>
 <?php endforeach; ?>

@@ -62,5 +62,12 @@ $router->post('/api/admin/editori', 'EditoreApiController@crea');
 
 $router->get('/admin', 'AdminController@index');
 
+// Utenti (UC-10)
+$router->get('/admin/utenti', 'AdminController@utenti');
+$router->get('/api/admin/utenti', 'UtenteApiController@elenco');
+$router->post('/api/admin/utenti', 'UtenteApiController@crea');
+$router->post('/api/admin/utenti/(\d+)', 'UtenteApiController@aggiorna');
+$router->post('/api/admin/utenti/(\d+)/link', 'UtenteApiController@reinviaLink');
+
 $router->set404('HomeController@nonTrovato');
 $router->run();

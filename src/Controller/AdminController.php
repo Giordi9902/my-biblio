@@ -13,4 +13,9 @@ final class AdminController extends Controller
     {
         $this->render('admin/index', ['titolo' => 'Amministrazione']);
     }
+
+    public function utenti(): void
+    {
+        $this->render('admin/utenti', ['titolo' => 'Utenti', 'script' => ['/assets/js/utenti.js']]);
+    }
 }

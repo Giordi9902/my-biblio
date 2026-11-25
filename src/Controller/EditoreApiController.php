@@ -9,20 +9,48 @@ use MyBiblio\Repository\AnagraficaRepository;
 use PDOException;
 
 /**
- * Creazione rapida di un editore dal form del libro (UC-07, flusso 2b).
+ * API della dashboard per editori.
  */
 final class EditoreApiController extends Controller
 {
+    public function elenco(): void
+    {
+        $this->json(['dati' => AnagraficaRepository::elenco('editori')]);
+    }
+
     public function crea(): void
     {
-        $nome = trim((string) ($this->corpo()['nome'] ?? ''));
-        if ($nome === '') {
-            $this->json(['errore' => 'Il nome è obbligatorio.'], 422);
-            return;
+        $this->salva(null);
+    }
+
+    public function aggiorna(string $id): void
+    {
+        $this->salva((int) $id);
+    }
+
+    public function elimina(string $id): void
+    {
+        try {
+            AnagraficaRepository::elimina('editori', (int) $id);
+            $this->json(['ok' => true]);
+        } catch (PDOException $e) {
+            [$stato, $messaggio] = ErroreDb::traduci($e);
+            $this->json(['errore' => $messaggio], $stato);
+        }
+    }
+
+    private function salva(?int $id): void
+    {
+        $dati = array_map(fn ($v) => is_string($v) ? trim($v) : $v, $this->corpo());
+        foreach (['nome'] as $campo) {
+            if (($dati[$campo] ?? '') === '') {
+                $this->json(['errore' => 'Indica il nome.'], 422);
+                return;
+            }
         }
         try {
-            $id = AnagraficaRepository::salva('editori', ['nome' => $nome]);
-            $this->json(['ok' => true, 'id' => $id, 'etichetta' => $nome], 201);
+            $nuovoId = AnagraficaRepository::salva('editori', $dati, $id);
+            $this->json(['ok' => true, 'id' => $nuovoId], $id === null ? 201 : 200);
         } catch (PDOException $e) {
             [$stato, $messaggio] = ErroreDb::traduci($e);
             $this->json(['errore' => $messaggio], $stato);

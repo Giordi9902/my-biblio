@@ -4,23 +4,56 @@ declare(strict_types=1);
 
 namespace MyBiblio\Controller;
 
+use MyBiblio\Core\ErroreDb;
 use MyBiblio\Repository\AnagraficaRepository;
+use PDOException;
 
 /**
- * Creazione rapida di un autore dal form del libro (UC-07, flusso 3a).
+ * API della dashboard per autori.
  */
 final class AutoreApiController extends Controller
 {
+    public function elenco(): void
+    {
+        $this->json(['dati' => AnagraficaRepository::elenco('autori')]);
+    }
+
     public function crea(): void
     {
-        $d = $this->corpo();
-        $nome = trim((string) ($d['nome'] ?? ''));
-        $cognome = trim((string) ($d['cognome'] ?? ''));
-        if ($nome === '' || $cognome === '') {
-            $this->json(['errore' => 'Nome e cognome sono obbligatori.'], 422);
-            return;
+        $this->salva(null);
+    }
+
+    public function aggiorna(string $id): void
+    {
+        $this->salva((int) $id);
+    }
+
+    public function elimina(string $id): void
+    {
+        try {
+            AnagraficaRepository::elimina('autori', (int) $id);
+            $this->json(['ok' => true]);
+        } catch (PDOException $e) {
+            [$stato, $messaggio] = ErroreDb::traduci($e);
+            $this->json(['errore' => $messaggio], $stato);
         }
-        $id = AnagraficaRepository::salva('autori', ['nome' => $nome, 'cognome' => $cognome]);
-        $this->json(['ok' => true, 'id' => $id, 'etichetta' => "$cognome, $nome"], 201);
+    }
+
+    private function salva(?int $id): void
+    {
+        $dati = array_map(fn ($v) => is_string($v) ? trim($v) : $v, $this->corpo());
+        foreach (['nome', 'cognome'] as $campo) {
+            if (($dati[$campo] ?? '') === '') {
+                $this->json(['errore' => 'Indica nome e cognome.'], 422);
+                return;
+            }
+        }
+        try {
+            $nuovoId = AnagraficaRepository::salva('autori', $dati, $id);
+            $this->json(['ok' => true, 'id' => $nuovoId], $id === null ? 201 : 200);
+        } catch (PDOException $e) {
+            [$stato, $messaggio] = ErroreDb::traduci($e);
+            $this->json(['errore' => $messaggio], $stato);
+        }
     }
 }

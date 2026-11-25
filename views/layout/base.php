@@ -7,6 +7,9 @@
     <title><?= e($titolo ?? '') ?> · <?= e(\MyBiblio\Core\Config::get('APP_NAME', 'My Biblio')) ?></title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
+    <?php foreach ($stili ?? [] as $css): ?>
+    <link rel="stylesheet" href="<?= e($css) ?>">
+    <?php endforeach; ?>
     <link rel="stylesheet" href="/assets/css/app.css">
     <meta name="csrf-token" content="<?= e(\MyBiblio\Http\Csrf::token()) ?>">
 </head>

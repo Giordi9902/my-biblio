@@ -60,13 +60,11 @@ $router->post('/api/libri/(\d+)/copie', 'LibroApiController@aggiungiCopia');
 
 // Amministrazione (UC-09)
 $router->get('/admin', 'AdminController@index');
-foreach (['autori' => 'Autore', 'editori' => 'Editore', 'categorie' => 'Categoria', 'lingue' => 'Lingua',
-          'biblioteche' => 'Biblioteca', 'collocazioni' => 'Collocazione'] as $percorso => $nome) {
-    $router->get("/api/admin/$percorso", "{$nome}ApiController@elenco");
-    $router->post("/api/admin/$percorso", "{$nome}ApiController@crea");
-    $router->post("/api/admin/$percorso/(\\d+)", "{$nome}ApiController@aggiorna");
-    $router->delete("/api/admin/$percorso/(\\d+)", "{$nome}ApiController@elimina");
-}
+$tipi = '(' . \MyBiblio\Controller\AnagraficaApiController::TIPI . ')';
+$router->get("/api/admin/$tipi", 'AnagraficaApiController@elenco');
+$router->post("/api/admin/$tipi", 'AnagraficaApiController@crea');
+$router->post("/api/admin/$tipi/(\\d+)", 'AnagraficaApiController@aggiorna');
+$router->delete("/api/admin/$tipi/(\\d+)", 'AnagraficaApiController@elimina');
 
 $router->set404('HomeController@nonTrovato');
 $router->run();

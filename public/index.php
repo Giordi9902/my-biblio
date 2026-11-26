@@ -57,10 +57,14 @@ $router->post('/api/libri', 'LibroApiController@crea');
 $router->post('/api/libri/(\d+)', 'LibroApiController@aggiorna');
 $router->delete('/api/libri/(\d+)', 'LibroApiController@elimina');
 $router->post('/api/libri/(\d+)/copie', 'LibroApiController@aggiungiCopia');
-$router->post('/api/admin/autori', 'AutoreApiController@crea');
-$router->post('/api/admin/editori', 'EditoreApiController@crea');
 
+// Amministrazione (UC-09)
 $router->get('/admin', 'AdminController@index');
+$tipi = '(' . \MyBiblio\Controller\AnagraficaApiController::TIPI . ')';
+$router->get("/api/admin/$tipi", 'AnagraficaApiController@elenco');
+$router->post("/api/admin/$tipi", 'AnagraficaApiController@crea');
+$router->post("/api/admin/$tipi/(\\d+)", 'AnagraficaApiController@aggiorna');
+$router->delete("/api/admin/$tipi/(\\d+)", 'AnagraficaApiController@elimina');
 
 $router->set404('HomeController@nonTrovato');
 $router->run();

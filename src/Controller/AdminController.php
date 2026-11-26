@@ -11,6 +11,15 @@ final class AdminController extends Controller
 {
     public function index(): void
     {
-        $this->render('admin/index', ['titolo' => 'Amministrazione']);
+        $this->render('admin/index', [
+            'titolo' => 'Amministrazione',
+            'stili' => ['/assets/vendor/datatables/dataTables.bootstrap5.min.css'],
+            'script' => [
+                '/assets/vendor/jquery/jquery.min.js', // richiesto dallo stile Bootstrap di DataTables
+                '/assets/vendor/datatables/dataTables.min.js',
+                '/assets/vendor/datatables/dataTables.bootstrap5.min.js',
+                '/assets/js/admin.js',
+            ],
+        ]);
     }
 }

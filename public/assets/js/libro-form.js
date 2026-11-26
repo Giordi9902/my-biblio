@@ -116,7 +116,8 @@ form.querySelectorAll('[data-nuovo]').forEach((b) => b.addEventListener('click',
     const r = await api(tipo === 'editore' ? '/api/admin/editori' : '/api/admin/autori', 'POST', corpo);
     if (!r.ok) { alert(r.dati.errore); return; }
     const selettori = tipo === 'editore' ? [form.elements.editore_id] : [...form.querySelectorAll('[name=autore_id]')];
-    selettori.forEach((s) => s.add(new Option(r.dati.etichetta, r.dati.id)));
+    const etichetta = tipo === 'editore' ? corpo.nome : `${corpo.cognome}, ${corpo.nome}`;
+    selettori.forEach((s) => s.add(new Option(etichetta, r.dati.id)));
     if (tipo === 'editore') {
         form.elements.editore_id.value = r.dati.id;
     } else {

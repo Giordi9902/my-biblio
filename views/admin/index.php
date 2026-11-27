@@ -1,5 +1,8 @@
 <?php /** Dashboard: una scheda per anagrafica, tabelle DataTables e un modale comune. */ ?>
-<h1 class="h3 mb-3">Amministrazione</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Amministrazione</h1>
+    <a class="btn btn-outline-secondary" href="/admin/utenti">Gestisci gli utenti</a>
+</div>
 <ul class="nav nav-tabs flex-nowrap overflow-auto" id="schede" role="tablist">
     <?php foreach (['autori' => 'Autori', 'editori' => 'Editori', 'categorie' => 'Categorie', 'lingue' => 'Lingue',
                     'biblioteche' => 'Biblioteche', 'collocazioni' => 'Collocazioni'] as $tipo => $nome): ?>

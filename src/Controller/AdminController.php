@@ -22,4 +22,9 @@ final class AdminController extends Controller
             ],
         ]);
     }
+
+    public function utenti(): void
+    {
+        $this->render('admin/utenti', ['titolo' => 'Utenti', 'script' => ['/assets/js/utenti.js']]);
+    }
 }

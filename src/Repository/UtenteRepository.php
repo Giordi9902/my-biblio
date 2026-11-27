@@ -63,4 +63,10 @@ final class UtenteRepository extends Repository
     {
         self::pdo()->prepare('UPDATE utenti SET password_hash = ? WHERE id = ?')->execute([$passwordHash, $id]);
     }
+
+    public static function aggiorna(int $id, string $ruolo, bool $attivo): void
+    {
+        self::pdo()->prepare('UPDATE utenti SET ruolo_id = (SELECT id FROM ruoli WHERE nome = ?), attivo = ? WHERE id = ?')
+            ->execute([$ruolo, (int) $attivo, $id]);
+    }
 }

@@ -9,7 +9,11 @@
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="/libri">Catalogo</a></li>
+                <?php if ($utente !== null): ?>
+                    <li class="nav-item"><a class="nav-link" href="/prestiti">I miei prestiti</a></li>
+                <?php endif; ?>
                 <?php if (($utente['ruolo'] ?? null) === 'admin'): ?>
+                    <li class="nav-item"><a class="nav-link" href="/admin/prestiti">Prestiti</a></li>
                     <li class="nav-item"><a class="nav-link" href="/admin">Amministrazione</a></li>
                 <?php endif; ?>
             </ul>

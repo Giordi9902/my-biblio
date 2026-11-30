@@ -1,10 +1,22 @@
 <?php
-/** Azioni sotto la scheda del libro: per ora, l'aggiunta di una copia (UC-08). */
+/** Azioni sotto la scheda del libro: richiesta di prestito (UC-06) e aggiunta di una copia (UC-08). */
+use MyBiblio\Http\Csrf;
 use MyBiblio\Http\Sessione;
-if (Sessione::ruolo() !== 'admin') {
-    return;
-}
+$ruolo = Sessione::ruolo();
 ?>
+<?php if ($disponibili > 0): /* punto di estensione di UC-02: il libro ha almeno una copia disponibile */ ?>
+    <?php if ($ruolo === null): ?>
+        <p class="mt-3"><a href="/login">Accedi</a> per chiedere questo libro in prestito.</p>
+    <?php else: ?>
+        <form method="post" action="/libri/<?= (int) $libro['id'] ?>/richiesta" class="mt-3">
+            <?= Csrf::campo() ?>
+            <button class="btn btn-success" type="submit">Richiedi in prestito</button>
+        </form>
+    <?php endif; ?>
+<?php endif; ?>
+<?php if ($ruolo !== 'admin') {
+    return;
+} ?>
 <details class="mt-3">
     <summary class="btn btn-outline-secondary btn-sm">+ Aggiungi una copia</summary>
     <form class="row g-2 mt-2" id="form-copia" data-libro="<?= (int) $libro['id'] ?>">

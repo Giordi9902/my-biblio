@@ -31,6 +31,9 @@ $router->before('GET|POST|PUT|PATCH|DELETE', '/api/admin(/.*)?', $admin);
 $router->before('GET', '/libri/nuovo', $admin);
 $router->before('GET', '/libri/\d+/modifica', $admin);
 $router->before('POST|PUT|PATCH|DELETE', '/api/libri(/.*)?', $admin); // la lettura resta pubblica
+$lettore = Auth::ruolo('admin', 'base');
+$router->before('GET', '/prestiti', $lettore);
+$router->before('POST', '/libri/\d+/richiesta', $lettore);
 
 $router->get('/', 'HomeController@index');
 
@@ -57,6 +60,19 @@ $router->post('/api/libri', 'LibroApiController@crea');
 $router->post('/api/libri/(\d+)', 'LibroApiController@aggiorna');
 $router->delete('/api/libri/(\d+)', 'LibroApiController@elimina');
 $router->post('/api/libri/(\d+)/copie', 'LibroApiController@aggiungiCopia');
+
+// Prestiti (UC-05, UC-06, UC-11..UC-14)
+$router->get('/prestiti', 'PrestitoController@miei');
+$router->post('/libri/(\d+)/richiesta', 'PrestitoController@richiedi');
+$router->get('/admin/prestiti', 'PrestitoController@admin');
+$router->get('/api/admin/prestiti', 'PrestitoApiController@inCorso');
+$router->post('/api/admin/prestiti', 'PrestitoApiController@presta');
+$router->post('/api/admin/prestiti/(\d+)/restituzione', 'PrestitoApiController@restituisci');
+$router->get('/api/admin/prestiti/richieste', 'PrestitoApiController@richieste');
+$router->post('/api/admin/prestiti/richieste/(\d+)/accetta', 'PrestitoApiController@accetta');
+$router->post('/api/admin/prestiti/richieste/(\d+)/rifiuta', 'PrestitoApiController@rifiuta');
+$router->get('/api/admin/prestiti/lettori', 'PrestitoApiController@lettori');
+$router->get('/api/admin/prestiti/copie', 'PrestitoApiController@copie');
 
 // Amministrazione (UC-09)
 $router->get('/admin', 'AdminController@index');

@@ -1,7 +1,10 @@
 <?php /** Dashboard: una scheda per anagrafica, tabelle DataTables e un modale comune. */ ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Amministrazione</h1>
-    <a class="btn btn-outline-secondary" href="/admin/utenti">Gestisci gli utenti</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="/admin/prestiti">Prestiti</a>
+        <a class="btn btn-outline-secondary" href="/admin/utenti">Gestisci gli utenti</a>
+    </div>
 </div>
 <ul class="nav nav-tabs flex-nowrap overflow-auto" id="schede" role="tablist">
     <?php foreach (['autori' => 'Autori', 'editori' => 'Editori', 'categorie' => 'Categorie', 'lingue' => 'Lingue',

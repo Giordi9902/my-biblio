@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace MyBiblio\Controller;
 
 use MyBiblio\Core\Config;
+use MyBiblio\Core\Container;
 use MyBiblio\Core\ErroreDb;
 use MyBiblio\Core\Mailer;
 use MyBiblio\Http\Sessione;
-use MyBiblio\Repository\TokenRepository;
-use MyBiblio\Repository\UtenteRepository;
 use PDOException;
 
 /**
@@ -35,7 +34,7 @@ final class AuthController extends Controller
             sleep(min($falliti - 2, 5));
         }
 
-        $utente = UtenteRepository::perEmail($email);
+        $utente = $this->app->utenti()->perEmail($email);
         $ok = $utente !== null
             && $utente['attivo']
             && $utente['password_hash'] !== null
@@ -49,7 +48,7 @@ final class AuthController extends Controller
             return;
         }
         if (password_needs_rehash($utente['password_hash'], PASSWORD_DEFAULT)) {
-            UtenteRepository::impostaPassword((int) $utente['id'], password_hash($password, PASSWORD_DEFAULT));
+            $this->app->utenti()->impostaPassword((int) $utente['id'], password_hash($password, PASSWORD_DEFAULT));
         }
         unset($_SESSION['login_falliti']);
         Sessione::accedi($utente);
@@ -81,8 +80,8 @@ final class AuthController extends Controller
 
         if ($errori === []) {
             try {
-                $id = UtenteRepository::crea($dati, password_hash($password, PASSWORD_DEFAULT));
-                Sessione::accedi((array) UtenteRepository::trova($id));
+                $id = $this->app->utenti()->crea($dati, password_hash($password, PASSWORD_DEFAULT));
+                Sessione::accedi((array) $this->app->utenti()->trova($id));
                 Sessione::flash('success', 'Benvenuto! Il tuo account è pronto.');
                 $this->redirect('/');
                 return;
@@ -98,7 +97,7 @@ final class AuthController extends Controller
 
     public function mostraImpostaPassword(string $token): void
     {
-        if (TokenRepository::utenteValido($token) === null) {
+        if ($this->app->token()->utenteValido($token) === null) {
             $this->render('errori/errore', ['titolo' => 'Link non valido', 'stato' => 410,
                 'messaggio' => 'Il link è scaduto o è già stato usato. Chiedine uno nuovo.'], 410);
             return;
@@ -108,7 +107,7 @@ final class AuthController extends Controller
 
     public function impostaPassword(string $token): void
     {
-        $id = TokenRepository::utenteValido($token);
+        $id = $this->app->token()->utenteValido($token);
         if ($id === null) {
             $this->mostraImpostaPassword($token);
             return;
@@ -120,8 +119,8 @@ final class AuthController extends Controller
                 'errori' => $errori], 422);
             return;
         }
-        UtenteRepository::impostaPassword($id, password_hash($password, PASSWORD_DEFAULT));
-        TokenRepository::consuma($token);
+        $this->app->utenti()->impostaPassword($id, password_hash($password, PASSWORD_DEFAULT));
+        $this->app->token()->consuma($token);
         Sessione::flash('success', 'Password impostata: ora puoi accedere.');
         $this->redirect('/login');
     }
@@ -133,9 +132,9 @@ final class AuthController extends Controller
 
     public function recupero(): void
     {
-        $utente = UtenteRepository::perEmail((string) ($_POST['email'] ?? ''));
+        $utente = $this->app->utenti()->perEmail((string) ($_POST['email'] ?? ''));
         if ($utente !== null && $utente['attivo']) {
-            self::inviaLink((int) $utente['id'], $utente['email'], 'Reimposta la password');
+            self::inviaLink($this->app, (int) $utente['id'], $utente['email'], 'Reimposta la password');
         }
         // Stessa risposta in ogni caso, per non rivelare quali email sono iscritte.
         Sessione::flash('info', 'Se l\'email è registrata, riceverai un link per scegliere una nuova password.');
@@ -143,14 +142,17 @@ final class AuthController extends Controller
     }
 
     /** Manda il link per impostare la password (usato anche dall'amministratore). */
-    public static function inviaLink(int $utenteId, string $email, string $oggetto): void
+    public static function inviaLink(Container $app, int $utenteId, string $email, string $oggetto): void
     {
-        $link = rtrim((string) Config::get('APP_URL', ''), '/') . '/password/' . TokenRepository::crea($utenteId);
+        $link = rtrim((string) Config::get('APP_URL', ''), '/') . '/password/' . $app->token()->crea($utenteId);
         Mailer::invia($email, $oggetto, "Ciao,\n\nper scegliere la password apri questo link entro 48 ore:\n$link\n\n"
             . "Se non hai chiesto tu questo messaggio, puoi ignorarlo.");
     }
 
-    /** @param array{nome: string, cognome: string, email: string} $d @return array<string, string> */
+    /**
+     * @param array{nome: string, cognome: string, email: string} $d
+     * @return array<string, string>
+     */
     public static function validaAnagrafica(array $d): array
     {
         $errori = [];

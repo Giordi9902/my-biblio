@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Bramus\Router\Router;
 use MyBiblio\Core\Config;
+use MyBiblio\Core\Container;
+use MyBiblio\Core\Database;
 use MyBiblio\Http\Auth;
 use MyBiblio\Http\Csrf;
 use MyBiblio\Http\Sessione;
@@ -16,6 +18,7 @@ if (Config::sviluppo() && class_exists(\Whoops\Run::class)) {
     (new \Whoops\Run())->pushHandler(new \Whoops\Handler\PrettyPageHandler())->register();
 }
 
+Container::imposta(new Container(Database::daConfig(...)));
 Sessione::avvia();
 
 $router = new Router();

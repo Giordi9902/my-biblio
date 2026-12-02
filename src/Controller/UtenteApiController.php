@@ -6,7 +6,6 @@ namespace MyBiblio\Controller;
 
 use MyBiblio\Core\ErroreDb;
 use MyBiblio\Http\Sessione;
-use MyBiblio\Repository\UtenteRepository;
 use PDOException;
 
 /**
@@ -17,7 +16,7 @@ final class UtenteApiController extends Controller
 {
     public function elenco(): void
     {
-        $this->json(['dati' => UtenteRepository::elenco()]);
+        $this->json(['dati' => $this->app->utenti()->elenco()]);
     }
 
     public function crea(): void
@@ -32,19 +31,19 @@ final class UtenteApiController extends Controller
             return;
         }
         try {
-            $id = UtenteRepository::crea($dati, null, $ruolo);
+            $id = $this->app->utenti()->crea($dati, null, $ruolo);
         } catch (PDOException $e) {
             [$stato] = ErroreDb::traduci($e);
             $this->json(['errore' => 'Esiste già un utente con questa email.'], $stato);
             return;
         }
-        AuthController::inviaLink($id, $dati['email'], 'Il tuo account in biblioteca');
+        AuthController::inviaLink($this->app, $id, $dati['email'], 'Il tuo account in biblioteca');
         $this->json(['ok' => true, 'id' => $id], 201);
     }
 
     public function aggiorna(string $id): void
     {
-        $utente = UtenteRepository::trova((int) $id);
+        $utente = $this->app->utenti()->trova((int) $id);
         if ($utente === null) {
             $this->json(['errore' => 'Utente non trovato.'], 404);
             return;
@@ -57,18 +56,18 @@ final class UtenteApiController extends Controller
             $this->json(['errore' => 'Non puoi togliere a te stesso il ruolo di amministratore o disattivarti.'], 409);
             return;
         }
-        UtenteRepository::aggiorna((int) $id, $ruolo, $attivo);
+        $this->app->utenti()->aggiorna((int) $id, $ruolo, $attivo);
         $this->json(['ok' => true]);
     }
 
     public function reinviaLink(string $id): void
     {
-        $utente = UtenteRepository::trova((int) $id);
+        $utente = $this->app->utenti()->trova((int) $id);
         if ($utente === null) {
             $this->json(['errore' => 'Utente non trovato.'], 404);
             return;
         }
-        AuthController::inviaLink((int) $id, $utente['email'], 'Imposta la password');
+        AuthController::inviaLink($this->app, (int) $id, $utente['email'], 'Imposta la password');
         $this->json(['ok' => true]);
     }
 }

@@ -25,23 +25,23 @@ final class AnagraficaRepository extends Repository
     ];
 
     /** @return list<array<string, mixed>> */
-    public static function elenco(string $tipo): array
+    public function elenco(string $tipo): array
     {
-        [$tabella, , $ordine] = self::tipo($tipo);
+        [$tabella, , $ordine] = $this->tipo($tipo);
         if ($tipo === 'collocazioni') {
-            return self::pdo()->query(
+            return $this->pdo->query(
                 'SELECT c.id, c.biblioteca_id, c.nome, b.nome AS biblioteca
                  FROM collocazioni c JOIN biblioteche b ON b.id = c.biblioteca_id
                  ORDER BY b.nome, c.nome'
             )->fetchAll();
         }
-        return self::pdo()->query("SELECT * FROM $tabella ORDER BY $ordine")->fetchAll();
+        return $this->pdo->query("SELECT * FROM $tabella ORDER BY $ordine")->fetchAll();
     }
 
     /** @param array<string, mixed> $dati */
-    public static function salva(string $tipo, array $dati, ?int $id = null): int
+    public function salva(string $tipo, array $dati, ?int $id = null): int
     {
-        [$tabella, $colonne] = self::tipo($tipo);
+        [$tabella, $colonne] = $this->tipo($tipo);
         $valori = [];
         foreach ($colonne as $col) {
             $v = $dati[$col] ?? null;
@@ -50,22 +50,22 @@ final class AnagraficaRepository extends Repository
         if ($id === null) {
             $segnaposto = implode(', ', array_map(fn ($c) => ":$c", $colonne));
             $sql = "INSERT INTO $tabella (" . implode(', ', $colonne) . ") VALUES ($segnaposto)";
-            self::pdo()->prepare($sql)->execute($valori);
-            return (int) self::pdo()->lastInsertId();
+            $this->pdo->prepare($sql)->execute($valori);
+            return (int) $this->pdo->lastInsertId();
         }
         $set = implode(', ', array_map(fn ($c) => "$c = :$c", $colonne));
-        self::pdo()->prepare("UPDATE $tabella SET $set WHERE id = :id")->execute($valori + ['id' => $id]);
+        $this->pdo->prepare("UPDATE $tabella SET $set WHERE id = :id")->execute($valori + ['id' => $id]);
         return $id;
     }
 
-    public static function elimina(string $tipo, int $id): void
+    public function elimina(string $tipo, int $id): void
     {
-        [$tabella] = self::tipo($tipo);
-        self::pdo()->prepare("DELETE FROM $tabella WHERE id = ?")->execute([$id]);
+        [$tabella] = $this->tipo($tipo);
+        $this->pdo->prepare("DELETE FROM $tabella WHERE id = ?")->execute([$id]);
     }
 
     /** @return array{0: string, 1: list<string>, 2: string} */
-    private static function tipo(string $tipo): array
+    private function tipo(string $tipo): array
     {
         return self::TIPI[$tipo] ?? throw new InvalidArgumentException("Anagrafica sconosciuta: $tipo");
     }

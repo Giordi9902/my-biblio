@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MyBiblio\Controller;
 
 use MyBiblio\Core\ErroreDb;
-use MyBiblio\Repository\AnagraficaRepository;
 use PDOException;
 
 /**
@@ -28,7 +27,7 @@ final class AnagraficaApiController extends Controller
 
     public function elenco(string $tipo): void
     {
-        $this->json(['dati' => AnagraficaRepository::elenco($tipo)]);
+        $this->json(['dati' => $this->app->anagrafiche()->elenco($tipo)]);
     }
 
     public function crea(string $tipo): void
@@ -44,7 +43,7 @@ final class AnagraficaApiController extends Controller
     public function elimina(string $tipo, string $id): void
     {
         try {
-            AnagraficaRepository::elimina($tipo, (int) $id);
+            $this->app->anagrafiche()->elimina($tipo, (int) $id);
             $this->json(['ok' => true]);
         } catch (PDOException $e) {
             [$stato, $messaggio] = ErroreDb::traduci($e);
@@ -69,7 +68,7 @@ final class AnagraficaApiController extends Controller
             $dati[$campo] = $valore;
         }
         try {
-            $nuovoId = AnagraficaRepository::salva($tipo, $dati, $id);
+            $nuovoId = $this->app->anagrafiche()->salva($tipo, $dati, $id);
             $this->json(['ok' => true, 'id' => $nuovoId], $id === null ? 201 : 200);
         } catch (PDOException $e) {
             [$stato, $messaggio] = ErroreDb::traduci($e);

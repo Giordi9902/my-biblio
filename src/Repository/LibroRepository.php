@@ -14,7 +14,7 @@ final class LibroRepository extends Repository
      *
      * @return list<array<string, mixed>>
      */
-    public static function cerca(string $testo = '', ?int $categoriaId = null, int $limite = 500): array
+    public function cerca(string $testo = '', ?int $categoriaId = null, int $limite = 500): array
     {
         $sql = "SELECT l.id, l.titolo, l.sottotitolo, l.isbn, l.anno, c.nome AS categoria,
                        GROUP_CONCAT(DISTINCT CONCAT(a.nome, ' ', a.cognome)
@@ -40,15 +40,15 @@ final class LibroRepository extends Repository
             $param['cat'] = $categoriaId;
         }
         $sql .= ' GROUP BY l.id ORDER BY l.titolo LIMIT ' . $limite;
-        $st = self::pdo()->prepare($sql);
+        $st = $this->pdo->prepare($sql);
         $st->execute($param);
         return $st->fetchAll();
     }
 
     /** @return array<string, mixed>|null */
-    public static function trova(int $id): ?array
+    public function trova(int $id): ?array
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT l.*, e.nome AS editore, c.nome AS categoria, g.nome AS lingua
              FROM libri l
              LEFT JOIN editori e ON e.id = l.editore_id
@@ -61,15 +61,15 @@ final class LibroRepository extends Repository
         if ($libro === false) {
             return null;
         }
-        $libro['contributi'] = self::contributi($id);
-        $libro['copie'] = self::copie($id);
+        $libro['contributi'] = $this->contributi($id);
+        $libro['copie'] = $this->copie($id);
         return $libro;
     }
 
     /** @return list<array<string, mixed>> */
-    public static function contributi(int $libroId): array
+    public function contributi(int $libroId): array
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT co.autore_id, co.ruolo_id, co.ordine, a.nome, a.cognome, r.nome AS ruolo
              FROM contributi co
              JOIN autori a ON a.id = co.autore_id
@@ -81,9 +81,9 @@ final class LibroRepository extends Repository
     }
 
     /** @return list<array<string, mixed>> */
-    public static function copie(int $libroId): array
+    public function copie(int $libroId): array
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT k.id, k.codice_inventario, k.disponibilita, k.collocazione_id, k.stato_conservazione_id,
                     col.nome AS collocazione, b.nome AS biblioteca, s.nome AS stato
              FROM copie k
@@ -96,9 +96,9 @@ final class LibroRepository extends Repository
         return $st->fetchAll();
     }
 
-    public static function idPerIsbn(string $isbn): ?int
+    public function idPerIsbn(string $isbn): ?int
     {
-        $st = self::pdo()->prepare('SELECT id FROM libri WHERE isbn = ?');
+        $st = $this->pdo->prepare('SELECT id FROM libri WHERE isbn = ?');
         $st->execute([$isbn]);
         $id = $st->fetchColumn();
         return $id === false ? null : (int) $id;
@@ -112,9 +112,9 @@ final class LibroRepository extends Repository
      * @param list<array{autore_id: int, ruolo_id: int}> $contributi
      * @param array<string, mixed>|null  $copia
      */
-    public static function salva(array $libro, array $contributi, ?array $copia = null, ?int $id = null): int
+    public function salva(array $libro, array $contributi, ?array $copia = null, ?int $id = null): int
     {
-        $pdo = self::pdo();
+        $pdo = $this->pdo;
         $campi = ['isbn', 'titolo', 'sottotitolo', 'editore_id', 'categoria_id', 'lingua_id', 'anno', 'pagine', 'descrizione'];
         $valori = array_combine($campi, array_map(fn ($c) => $libro[$c] ?? null, $campi));
         $pdo->beginTransaction();
@@ -129,11 +129,11 @@ final class LibroRepository extends Repository
                 $pdo->prepare('DELETE FROM contributi WHERE libro_id = ?')->execute([$id]);
             }
             $ins = $pdo->prepare('INSERT INTO contributi (libro_id, autore_id, ruolo_id, ordine) VALUES (?, ?, ?, ?)');
-            foreach (array_values($contributi) as $i => $c) {
+            foreach ($contributi as $i => $c) {
                 $ins->execute([$id, $c['autore_id'], $c['ruolo_id'], $i + 1]);
             }
             if ($copia !== null) {
-                CopiaRepository::aggiungi($id, $copia);
+                (new CopiaRepository($pdo))->aggiungi($id, $copia);
             }
             $pdo->commit();
             return $id;
@@ -144,21 +144,21 @@ final class LibroRepository extends Repository
     }
 
     /** Elimina il libro e le sue copie, solo se nessuna copia è mai stata prestata. */
-    public static function elimina(int $id): bool
+    public function elimina(int $id): bool
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT COUNT(*) FROM prestiti p JOIN copie k ON k.id = p.copia_id WHERE k.libro_id = ?'
         );
         $st->execute([$id]);
         if ((int) $st->fetchColumn() > 0) {
             return false;
         }
-        self::pdo()->prepare('DELETE FROM libri WHERE id = ?')->execute([$id]);
+        $this->pdo->prepare('DELETE FROM libri WHERE id = ?')->execute([$id]);
         return true;
     }
 
-    public static function conta(): int
+    public function conta(): int
     {
-        return (int) self::pdo()->query('SELECT COUNT(*) FROM libri')->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM libri')->fetchColumn();
     }
 }

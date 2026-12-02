@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace MyBiblio\Repository;
 
-use MyBiblio\Core\Database;
 use PDO;
 
+/**
+ * Base dei repository: ricevono la connessione dal costruttore (dependency injection), così nei
+ * test si può passare quella del database di prova.
+ */
 abstract class Repository
 {
-    protected static function pdo(): PDO
+    public function __construct(protected readonly PDO $pdo)
     {
-        return Database::connessione();
     }
 }

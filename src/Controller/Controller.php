@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyBiblio\Controller;
 
+use MyBiblio\Core\Container;
 use MyBiblio\Core\View;
 
 /**
@@ -11,6 +12,17 @@ use MyBiblio\Core\View;
  */
 abstract class Controller
 {
+    protected readonly Container $app;
+
+    /**
+     * bramus/router crea i controller senza argomenti: il container arriva dal composition root
+     * (public/index.php). Sotto i controller, repository e servizi ricevono tutto dal costruttore.
+     */
+    public function __construct(?Container $app = null)
+    {
+        $this->app = $app ?? Container::app();
+    }
+
     /** @param array<string, mixed> $dati */
     protected function render(string $vista, array $dati = [], int $stato = 200): void
     {

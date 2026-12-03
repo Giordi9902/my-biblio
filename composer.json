@@ -24,6 +24,11 @@
             "src/helpers.php"
         ]
     },
+    "autoload-dev": {
+        "psr-4": {
+            "MyBiblio\\Tests\\": "tests/"
+        }
+    },
     "config": {
         "sort-packages": true,
         "platform": {
@@ -32,6 +37,8 @@
     },
     "scripts": {
         "serve": "@php -d session.save_path=var -S localhost:8000 -t public",
-        "lint": "find src views public bin -name '*.php' -print0 | xargs -0 -n1 php -l"
+        "lint": "find src views public bin -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "test": "phpunit",
+        "analisi": "phpstan analyse --memory-limit=512M"
     }
 }

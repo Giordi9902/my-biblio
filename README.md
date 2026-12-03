@@ -26,5 +26,16 @@ php bin/crea-admin.php tu@esempio.it Nome Cognome   # stampa il link per la pass
 bin/serve                # http://localhost:8000
 ```
 
+## Test e analisi statica
+
+I test di integrazione usano un database dedicato che deve finire con `_test` (lo svuotano):
+
+```bash
+mysql -e "CREATE DATABASE biblio_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+DB_PASSWORD=... composer test          # PHPUnit: unit + integrazione
+composer test -- --testsuite unit      # solo i test che non usano il database
+composer analisi                       # PHPStan, livello 6
+```
+
 La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
 credenziali oscurate).

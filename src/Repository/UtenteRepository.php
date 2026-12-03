@@ -9,17 +9,21 @@ final class UtenteRepository extends Repository
     private const CAMPI = 'u.id, u.numero_tessera, u.nome, u.cognome, u.email, u.attivo, u.creato_il, r.nome AS ruolo';
 
     /** @return array<string, mixed>|null */
-    public static function trova(int $id): ?array
+    public function trova(int $id): ?array
     {
-        $st = self::pdo()->prepare('SELECT ' . self::CAMPI . ' FROM utenti u JOIN ruoli r ON r.id = u.ruolo_id WHERE u.id = ?');
+        $st = $this->pdo->prepare('SELECT ' . self::CAMPI . ' FROM utenti u JOIN ruoli r ON r.id = u.ruolo_id WHERE u.id = ?');
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
 
-    /** Con l'hash della password: solo per il login. @return array<string, mixed>|null */
-    public static function perEmail(string $email): ?array
+    /**
+     * Con l'hash della password: solo per il login.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function perEmail(string $email): ?array
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT ' . self::CAMPI . ', u.password_hash FROM utenti u JOIN ruoli r ON r.id = u.ruolo_id WHERE u.email = ?'
         );
         $st->execute([mb_strtolower(trim($email))]);
@@ -27,9 +31,9 @@ final class UtenteRepository extends Repository
     }
 
     /** @return list<array<string, mixed>> */
-    public static function elenco(): array
+    public function elenco(): array
     {
-        return self::pdo()->query(
+        return $this->pdo->query(
             'SELECT ' . self::CAMPI . ' FROM utenti u JOIN ruoli r ON r.id = u.ruolo_id ORDER BY u.cognome, u.nome'
         )->fetchAll();
     }
@@ -39,9 +43,9 @@ final class UtenteRepository extends Repository
      *
      * @param array{nome: string, cognome: string, email: string} $dati
      */
-    public static function crea(array $dati, ?string $passwordHash, string $ruolo = 'base'): int
+    public function crea(array $dati, ?string $passwordHash, string $ruolo = 'base'): int
     {
-        $pdo = self::pdo();
+        $pdo = $this->pdo;
         $pdo->beginTransaction();
         try {
             $pdo->prepare(
@@ -59,14 +63,14 @@ final class UtenteRepository extends Repository
         }
     }
 
-    public static function impostaPassword(int $id, string $passwordHash): void
+    public function impostaPassword(int $id, string $passwordHash): void
     {
-        self::pdo()->prepare('UPDATE utenti SET password_hash = ? WHERE id = ?')->execute([$passwordHash, $id]);
+        $this->pdo->prepare('UPDATE utenti SET password_hash = ? WHERE id = ?')->execute([$passwordHash, $id]);
     }
 
-    public static function aggiorna(int $id, string $ruolo, bool $attivo): void
+    public function aggiorna(int $id, string $ruolo, bool $attivo): void
     {
-        self::pdo()->prepare('UPDATE utenti SET ruolo_id = (SELECT id FROM ruoli WHERE nome = ?), attivo = ? WHERE id = ?')
+        $this->pdo->prepare('UPDATE utenti SET ruolo_id = (SELECT id FROM ruoli WHERE nome = ?), attivo = ? WHERE id = ?')
             ->execute([$ruolo, (int) $attivo, $id]);
     }
 }

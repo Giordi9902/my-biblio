@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use MyBiblio\Core\Config;
+use MyBiblio\Core\Database;
 use MyBiblio\Repository\TokenRepository;
 use MyBiblio\Repository\UtenteRepository;
 
@@ -23,6 +24,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     fwrite(STDERR, "Email non valida: $email\n");
     exit(1);
 }
-$id = UtenteRepository::crea(['nome' => $nome, 'cognome' => $cognome, 'email' => $email], null, 'admin');
-$link = rtrim((string) Config::get('APP_URL', 'http://localhost:8000'), '/') . '/password/' . TokenRepository::crea($id);
+$pdo = Database::daConfig();
+$id = (new UtenteRepository($pdo))->crea(['nome' => $nome, 'cognome' => $cognome, 'email' => $email], null, 'admin');
+$link = rtrim((string) Config::get('APP_URL', 'http://localhost:8000'), '/') . '/password/' . (new TokenRepository($pdo))->crea($id);
 echo "Amministratore creato (id $id). Imposta la password entro 48 ore:\n$link\n";

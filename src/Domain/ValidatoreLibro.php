@@ -82,7 +82,10 @@ final class ValidatoreLibro
         return $this->errori;
     }
 
-    /** @param array<string, mixed> $in @return array{codice_inventario: ?string, collocazione_id: ?int, stato_conservazione_id: ?int} */
+    /**
+     * @param array<string, mixed> $in
+     * @return array{codice_inventario: ?string, collocazione_id: ?int, stato_conservazione_id: ?int}
+     */
     private function copia(array $in): array
     {
         return [

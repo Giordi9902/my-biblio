@@ -16,9 +16,9 @@ final class PrestitoRepository extends Repository
                             JOIN utenti u ON u.id = p.utente_id";
 
     /** @return array{in_corso: int, scaduti: int} */
-    public static function conteggiUtente(int $utenteId): array
+    public function conteggiUtente(int $utenteId): array
     {
-        $st = self::pdo()->prepare(
+        $st = $this->pdo->prepare(
             'SELECT COUNT(*) AS in_corso, COALESCE(SUM(scadenza < CURDATE()), 0) AS scaduti
              FROM prestiti WHERE utente_id = ? AND restituito_il IS NULL'
         );
@@ -27,33 +27,37 @@ final class PrestitoRepository extends Repository
         return ['in_corso' => (int) $r['in_corso'], 'scaduti' => (int) $r['scaduti']];
     }
 
-    /** UC-05: prestiti di un lettore, prima quelli in corso. @return list<array<string, mixed>> */
-    public static function perUtente(int $utenteId): array
+    /**
+     * UC-05: prestiti di un lettore, prima quelli in corso.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function perUtente(int $utenteId): array
     {
-        $st = self::pdo()->prepare(self::ELENCO . ' WHERE p.utente_id = ?
+        $st = $this->pdo->prepare(self::ELENCO . ' WHERE p.utente_id = ?
             ORDER BY p.restituito_il IS NOT NULL, p.scadenza, p.restituito_il DESC');
         $st->execute([$utenteId]);
         return $st->fetchAll();
     }
 
     /** @return list<array<string, mixed>> */
-    public static function inCorso(bool $soloScaduti = false): array
+    public function inCorso(bool $soloScaduti = false): array
     {
         $sql = self::ELENCO . ' WHERE p.restituito_il IS NULL' . ($soloScaduti ? ' AND p.scadenza < CURDATE()' : '')
             . ' ORDER BY p.scadenza';
-        return self::pdo()->query($sql)->fetchAll();
+        return $this->pdo->query($sql)->fetchAll();
     }
 
     /** @return array<string, mixed>|null */
-    public static function trova(int $id): ?array
+    public function trova(int $id): ?array
     {
-        $st = self::pdo()->prepare(self::ELENCO . ' WHERE p.id = ?');
+        $st = $this->pdo->prepare(self::ELENCO . ' WHERE p.id = ?');
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
 
-    public static function contaInCorso(): int
+    public function contaInCorso(): int
     {
-        return (int) self::pdo()->query('SELECT COUNT(*) FROM prestiti WHERE restituito_il IS NULL')->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM prestiti WHERE restituito_il IS NULL')->fetchColumn();
     }
 }

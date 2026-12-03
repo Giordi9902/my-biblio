@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MyBiblio\Domain;
 
 use DateTimeImmutable;
-use MyBiblio\Core\Database;
 use PDO;
 use Throwable;
 
@@ -18,7 +17,7 @@ use Throwable;
  */
 final class ServizioPrestiti
 {
-    public function __construct(private readonly RegolePrestito $regole)
+    public function __construct(private readonly PDO $pdo, private readonly RegolePrestito $regole)
     {
     }
 
@@ -162,7 +161,7 @@ final class ServizioPrestiti
      */
     private function inTransazione(callable $operazione): mixed
     {
-        $pdo = Database::connessione();
+        $pdo = $this->pdo;
         $pdo->beginTransaction();
         try {
             $risultato = $operazione($pdo);

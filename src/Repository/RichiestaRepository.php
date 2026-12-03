@@ -15,30 +15,30 @@ final class RichiestaRepository extends Repository
                             JOIN utenti u ON u.id = r.utente_id";
 
     /** @return list<array<string, mixed>> */
-    public static function inAttesa(): array
+    public function inAttesa(): array
     {
-        return self::pdo()->query(self::ELENCO . " WHERE r.stato = 'in_attesa' ORDER BY r.creata_il")->fetchAll();
+        return $this->pdo->query(self::ELENCO . " WHERE r.stato = 'in_attesa' ORDER BY r.creata_il")->fetchAll();
     }
 
     /** @return list<array<string, mixed>> richieste in attesa o rifiutate di un lettore (UC-05) */
-    public static function perUtente(int $utenteId): array
+    public function perUtente(int $utenteId): array
     {
-        $st = self::pdo()->prepare(self::ELENCO . " WHERE r.utente_id = ? AND r.stato IN ('in_attesa', 'rifiutata')
+        $st = $this->pdo->prepare(self::ELENCO . " WHERE r.utente_id = ? AND r.stato IN ('in_attesa', 'rifiutata')
             ORDER BY r.creata_il DESC");
         $st->execute([$utenteId]);
         return $st->fetchAll();
     }
 
     /** @return array<string, mixed>|null */
-    public static function trova(int $id): ?array
+    public function trova(int $id): ?array
     {
-        $st = self::pdo()->prepare(self::ELENCO . ' WHERE r.id = ?');
+        $st = $this->pdo->prepare(self::ELENCO . ' WHERE r.id = ?');
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
 
-    public static function contaInAttesa(): int
+    public function contaInAttesa(): int
     {
-        return (int) self::pdo()->query("SELECT COUNT(*) FROM richieste_prestito WHERE stato = 'in_attesa'")->fetchColumn();
+        return (int) $this->pdo->query("SELECT COUNT(*) FROM richieste_prestito WHERE stato = 'in_attesa'")->fetchColumn();
     }
 }

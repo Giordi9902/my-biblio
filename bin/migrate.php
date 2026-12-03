@@ -10,42 +10,18 @@ declare(strict_types=1);
 
 use MyBiblio\Core\Config;
 use MyBiblio\Core\Database;
+use MyBiblio\Core\Migrazioni;
 
 require __DIR__ . '/../vendor/autoload.php';
 
 Config::carica(dirname(__DIR__));
-$pdo = Database::connessione();
+$migrazioni = new Migrazioni(Database::daConfig());
 
-$pdo->exec('CREATE TABLE IF NOT EXISTS migrazioni (
-    nome VARCHAR(190) NOT NULL PRIMARY KEY,
-    eseguita_il TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
-
-$eseguite = $pdo->query('SELECT nome FROM migrazioni')->fetchAll(PDO::FETCH_COLUMN);
-$file = glob(__DIR__ . '/../database/migrations/*.sql') ?: [];
-sort($file);
-
-$soloStato = in_array('--stato', $argv, true);
-$applicate = 0;
-foreach ($file as $percorso) {
-    $nome = basename($percorso);
-    if (in_array($nome, $eseguite, true)) {
-        $soloStato && print("  [x] $nome\n");
-        continue;
+if (in_array('--stato', $argv, true)) {
+    foreach ($migrazioni->stato() as $nome => $eseguita) {
+        echo ($eseguita ? '  [x] ' : '  [ ] ') . $nome . "\n";
     }
-    if ($soloStato) {
-        echo "  [ ] $nome\n";
-        continue;
-    }
-    echo "-> $nome\n";
-    // MySQL esegue ogni istruzione DDL con un commit implicito: niente transazione possibile.
-    foreach (preg_split('/;\s*$/m', (string) file_get_contents($percorso)) as $istruzione) {
-        $istruzione = trim(preg_replace('/^\s*--.*$/m', '', $istruzione) ?? '');
-        if ($istruzione !== '') {
-            $pdo->exec($istruzione);
-        }
-    }
-    $pdo->prepare('INSERT INTO migrazioni (nome) VALUES (?)')->execute([$nome]);
-    $applicate++;
+    exit(0);
 }
-$soloStato || print($applicate === 0 ? "Nessuna migrazione da applicare.\n" : "Applicate: $applicate\n");
+$applicate = $migrazioni->applica(fn (string $nome) => print("-> $nome\n"));
+echo $applicate === [] ? "Nessuna migrazione da applicare.\n" : 'Applicate: ' . count($applicate) . "\n";

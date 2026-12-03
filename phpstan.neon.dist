@@ -1,0 +1,9 @@
+# public/index.php è escluso: bramus/router dichiara il parametro delle rotte come callable,
+# ma accetta anche le stringhe 'Controller@metodo' che usiamo. Le rotte le verificano i test.
+parameters:
+    level: 6
+    paths:
+        - src
+        - bin
+        - tests
+    tmpDir: var/phpstan

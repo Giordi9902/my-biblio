@@ -7,6 +7,7 @@ namespace MyBiblio\Controller;
 use MyBiblio\Core\Config;
 use MyBiblio\Core\Container;
 use MyBiblio\Core\ErroreDb;
+use MyBiblio\Core\Log;
 use MyBiblio\Core\Mailer;
 use MyBiblio\Http\Sessione;
 use PDOException;
@@ -42,6 +43,7 @@ final class AuthController extends Controller
 
         if (!$ok) {
             $_SESSION['login_falliti'] = $falliti + 1;
+            Log::logger()->warning('Accesso non riuscito', ['email' => $email, 'tentativi' => $falliti + 1]);
             // Stesso messaggio per email inesistente e password sbagliata: non si rivela chi è iscritto.
             $this->render('auth/login', ['titolo' => 'Accedi', 'email' => $email,
                 'errore' => 'Email o password non corrette.'], 422);
@@ -52,6 +54,7 @@ final class AuthController extends Controller
         }
         unset($_SESSION['login_falliti']);
         Sessione::accedi($utente);
+        Log::logger()->info('Accesso', ['utente' => (int) $utente['id']]);
         $dopo = $_SESSION['dopo_login'] ?? '/';
         unset($_SESSION['dopo_login']);
         $this->redirect(str_starts_with($dopo, '/') && !str_starts_with($dopo, '//') ? $dopo : '/');

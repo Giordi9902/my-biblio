@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace MyBiblio\Core;
 
 use Dotenv\Dotenv;
+use Dotenv\Repository\Adapter\PutenvAdapter;
+use Dotenv\Repository\RepositoryBuilder;
 use RuntimeException;
 
 /**
@@ -17,7 +19,10 @@ final class Config
     public static function carica(string $cartella): void
     {
         if (is_file($cartella . '/.env')) {
-            Dotenv::createImmutable($cartella)->load();
+            // Immutabile e con getenv() fra le fonti: le variabili già presenti nell'ambiente del
+            // processo (container, server, CI) hanno la precedenza sul file .env.
+            $repository = RepositoryBuilder::createWithDefaultAdapters()->addAdapter(PutenvAdapter::class)->immutable()->make();
+            Dotenv::create($repository, $cartella)->load();
         }
         $mancanti = array_filter(self::OBBLIGATORIE, fn (string $k) => self::get($k) === null);
         if ($mancanti !== []) {
@@ -27,7 +32,10 @@ final class Config
 
     public static function get(string $chiave, ?string $predefinito = null): ?string
     {
-        $valore = $_ENV[$chiave] ?? $_SERVER[$chiave] ?? getenv($chiave);
+        $valore = getenv($chiave);
+        if ($valore === false) {
+            $valore = $_ENV[$chiave] ?? $_SERVER[$chiave] ?? false;
+        }
         return ($valore === false || $valore === '') ? $predefinito : (string) $valore;
     }
 

@@ -6,6 +6,8 @@ use Bramus\Router\Router;
 use MyBiblio\Core\Config;
 use MyBiblio\Core\Container;
 use MyBiblio\Core\Database;
+use MyBiblio\Core\Log;
+use MyBiblio\Http\Risposta;
 use MyBiblio\Http\Auth;
 use MyBiblio\Http\Csrf;
 use MyBiblio\Http\Sessione;
@@ -16,6 +18,15 @@ Config::carica(dirname(__DIR__));
 
 if (Config::sviluppo() && class_exists(\Whoops\Run::class)) {
     (new \Whoops\Run())->pushHandler(new \Whoops\Handler\PrettyPageHandler())->register();
+} else {
+    // In produzione l'errore finisce nel log, l'utente vede un messaggio generico (niente stack trace).
+    ini_set('display_errors', '0');
+    set_exception_handler(static function (Throwable $e): void {
+        Log::logger()->error($e->getMessage(), ['eccezione' => $e]);
+        if (!headers_sent()) {
+            Risposta::errore(500, 'Si è verificato un errore. Riprova fra qualche minuto.');
+        }
+    });
 }
 
 Container::imposta(new Container(Database::daConfig(...)));

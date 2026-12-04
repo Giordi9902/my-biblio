@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyBiblio\Controller;
 
 use DateTimeImmutable;
+use MyBiblio\Core\Log;
 use MyBiblio\Domain\PrestitoNonPossibile;
 use MyBiblio\Http\Sessione;
 
@@ -79,7 +80,9 @@ final class PrestitoApiController extends Controller
     private function esegui(callable $operazione, int $stato = 200): void
     {
         try {
-            $this->json(['ok' => true] + $operazione(), $stato);
+            $risultato = $operazione();
+            Log::logger()->info('Operazione sui prestiti', ['url' => $_SERVER['REQUEST_URI'] ?? '', 'admin' => Sessione::idUtente()] + $risultato);
+            $this->json(['ok' => true] + $risultato, $stato);
         } catch (PrestitoNonPossibile $e) {
             $this->json(['errore' => $e->getMessage()], 409);
         }

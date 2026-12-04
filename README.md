@@ -1,5 +1,7 @@
 # My Biblio
 
+[![CI](https://github.com/Giordi9902/my-biblio/actions/workflows/ci.yml/badge.svg)](https://github.com/Giordi9902/my-biblio/actions/workflows/ci.yml)
+
 Gestionale per biblioteche in PHP: catalogo di libri e copie fisiche, autori ed editori,
 utenti con ruoli e prestiti.
 
@@ -11,7 +13,8 @@ su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, 
 Documentazione di progetto in [`docs/`](docs/):
 [requisiti](docs/requisiti.md), [casi d'uso](docs/casi-uso.md),
 [modello di dominio e classi](docs/modello.md), [database](docs/database.md),
-[architettura](docs/architettura.md) e [decisioni (ADR)](docs/adr/).
+[architettura](docs/architettura.md), [decisioni (ADR)](docs/adr/) e
+[flusso di lavoro](docs/flusso-di-lavoro.md).
 
 ## Avvio in sviluppo
 

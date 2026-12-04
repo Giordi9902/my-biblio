@@ -53,3 +53,7 @@ composer analisi                       # PHPStan, livello 6
 
 La vecchia versione procedurale è conservata, come riferimento, nel branch `legacy` (con le
 credenziali oscurate).
+
+## Licenza
+
+MIT, vedi [`LICENSE`](LICENSE).

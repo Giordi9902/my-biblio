@@ -14,7 +14,18 @@ Documentazione di progetto in [`docs/`](docs/):
 [requisiti](docs/requisiti.md), [casi d'uso](docs/casi-uso.md),
 [modello di dominio e classi](docs/modello.md), [database](docs/database.md),
 [architettura](docs/architettura.md), [decisioni (ADR)](docs/adr/) e
-[flusso di lavoro](docs/flusso-di-lavoro.md).
+[flusso di lavoro](docs/flusso-di-lavoro.md), [deploy](docs/deploy.md).
+Novità di ogni versione in [`CHANGELOG.md`](CHANGELOG.md).
+
+## Avvio con Docker
+
+```bash
+cp .env.example .env     # imposta almeno DB_PASSWORD
+docker compose up -d --build                     # http://localhost:8080
+docker compose exec app php bin/crea-admin.php tu@esempio.it Nome Cognome
+```
+
+Per il deploy in produzione (HTTPS, backup, hosting condiviso) vedi [`docs/deploy.md`](docs/deploy.md).
 
 ## Avvio in sviluppo
 

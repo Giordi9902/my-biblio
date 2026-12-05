@@ -32,7 +32,7 @@ ospiterà il sito (vincoli di hosting) e chi ne curerà il codice (manutenibilit
 | **Copia** | Un esemplare fisico di un libro, con un codice di inventario, una collocazione e uno stato di conservazione. Un libro può avere zero, una o più copie |
 | **Prestito** | La consegna di una **copia** (non di un libro) a un lettore, con data di inizio, scadenza e restituzione |
 | **Richiesta di prestito** | La domanda di un lettore per un libro disponibile; diventa un prestito quando l'amministratore consegna una copia |
-| **Disponibilità** | Stato di una copia: disponibile, in prestito, in consultazione, smarrita, ritirata |
+| **Disponibilità** | Stato di una copia: disponibile, in prestito, smarrita, ritirata |
 | **Contributo** | Il legame tra un libro e un autore, con un **ruolo di contributo** (autore, curatore, traduttore) |
 | **Ruolo utente** | Il livello di accesso di un account: `base` (lettore) o `admin`. Da non confondere con il ruolo di contributo |
 | **Tessera** | Il codice univoco che identifica un lettore |

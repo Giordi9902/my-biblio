@@ -13,8 +13,8 @@ su giorgiodifusco.it: ogni articolo corrisponde a un tag (`fase-01`, `fase-02`, 
 Documentazione di progetto in [`docs/`](docs/):
 [requisiti](docs/requisiti.md), [casi d'uso](docs/casi-uso.md),
 [modello di dominio e classi](docs/modello.md), [database](docs/database.md),
-[architettura](docs/architettura.md), [decisioni (ADR)](docs/adr/) e
-[flusso di lavoro](docs/flusso-di-lavoro.md), [deploy](docs/deploy.md).
+[architettura](docs/architettura.md), [decisioni (ADR)](docs/adr/),
+[flusso di lavoro](docs/flusso-di-lavoro.md), [deploy](docs/deploy.md) e [retrospettiva](docs/retrospettiva.md).
 Novità di ogni versione in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Avvio con Docker

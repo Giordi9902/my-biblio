@@ -30,9 +30,14 @@ final class View
         if (!is_file($file)) {
             throw new RuntimeException("Vista inesistente: $vista");
         }
-        extract($dati, EXTR_SKIP);
-        ob_start();
-        require $file;
-        return (string) ob_get_clean();
+        // La vista gira in una funzione a parte, dove le uniche variabili sono quelle passate:
+        // così una variabile della vista può chiamarsi $dati, $vista o $file senza essere oscurata.
+        $esegui = static function (string $__file, array $__dati): string {
+            extract($__dati, EXTR_SKIP);
+            ob_start();
+            require $__file;
+            return (string) ob_get_clean();
+        };
+        return $esegui($file, $dati);
     }
 }

@@ -103,5 +103,7 @@ $router->post('/api/admin/utenti', 'UtenteApiController@crea');
 $router->post('/api/admin/utenti/(\d+)', 'UtenteApiController@aggiorna');
 $router->post('/api/admin/utenti/(\d+)/link', 'UtenteApiController@reinviaLink');
 
-$router->set404('HomeController@nonTrovato');
+// Pagina 404 come ultima rotta, per tutti i metodi. Con set404() bramus/router 1.6 legge le rotte
+// del metodo senza controllare che esistano: un PUT o un OPTIONS su un'URL sconosciuta dava 500.
+$router->all('/.*', 'HomeController@nonTrovato');
 $router->run();

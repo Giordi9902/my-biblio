@@ -3,6 +3,13 @@
 Formato [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni
 [semantiche](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Corretto
+- I form di registrazione e di nuova password conservano i valori inseriti quando la
+  validazione fallisce.
+- Una richiesta `PUT`, `PATCH` o `OPTIONS` verso un'URL inesistente risponde 404 invece di 500.
+
 ## [1.0.0] - 2026-12-04
 
 Prima versione completa, pronta per il deploy.

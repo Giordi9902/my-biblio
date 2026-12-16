@@ -9,6 +9,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni
 - I form di registrazione e di nuova password conservano i valori inseriti quando la
   validazione fallisce.
 - Una richiesta `PUT`, `PATCH` o `OPTIONS` verso un'URL inesistente risponde 404 invece di 500.
+- L'aggiunta di una copia con una collocazione o uno stato inesistente risponde con il messaggio
+  giusto invece di «Codice di inventario già usato».
+
+### Sicurezza
+- Ruolo e stato dell'utente si rileggono dal database a ogni richiesta: un cambio di ruolo vale
+  subito, e un utente disattivato perde l'accesso senza aspettare il logout.
 
 ## [1.0.0] - 2026-12-04
 

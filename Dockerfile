@@ -1,10 +1,13 @@
 # Immagine dell'applicazione: PHP-FPM con le sole dipendenze di produzione.
 
 # 1) Dipendenze di Composer, senza quelle di sviluppo (Whoops, PHPUnit, PHPStan).
+#    L'immagine di Composer non ha pdo_mysql: l'estensione serve solo a runtime e la installa
+#    il secondo stadio, quindi qui il controllo si salta.
 FROM composer:2 AS dipendenze
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --no-autoloader \
+        --ignore-platform-req=ext-pdo_mysql
 COPY src/ src/
 RUN composer dump-autoload --no-dev --classmap-authoritative
 

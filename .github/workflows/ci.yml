@@ -50,10 +50,14 @@ jobs:
           extensions: pdo_mysql, mbstring
           coverage: none
 
+      - name: Cartella della cache di Composer
+        id: cache-composer
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
       - name: Cache delle dipendenze di Composer
         uses: actions/cache@v4
         with:
-          path: ~/.composer/cache/files
+          path: ${{ steps.cache-composer.outputs.dir }}
           key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
 
       - name: Dipendenze

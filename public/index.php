@@ -31,6 +31,9 @@ if (Config::sviluppo() && class_exists(\Whoops\Run::class)) {
 
 Container::imposta(new Container(Database::daConfig(...)));
 Sessione::avvia();
+if (($id = Sessione::idUtente()) !== null) {
+    Sessione::allinea(Container::app()->utenti()->trova($id)); // ruolo e stato letti a ogni richiesta
+}
 
 $router = new Router();
 $router->setNamespace('MyBiblio\Controller');

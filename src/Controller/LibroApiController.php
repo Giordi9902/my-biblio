@@ -67,8 +67,12 @@ final class LibroApiController extends Controller
         try {
             $this->json(['ok' => true, 'id' => $this->app->copie()->aggiungi((int) $id, $copia)], 201);
         } catch (PDOException $e) {
-            [$stato] = ErroreDb::traduci($e);
-            $this->json(['errore' => 'Codice di inventario già usato.', 'campi' => ['copia.codice_inventario' => 'Già usato.']], $stato);
+            [$stato, $messaggio] = ErroreDb::traduci($e);
+            if (ErroreDb::codice($e) === ErroreDb::DUPLICATO) {
+                $this->json(['errore' => 'Codice di inventario già usato.', 'campi' => ['copia.codice_inventario' => 'Già usato.']], $stato);
+                return;
+            }
+            $this->json(['errore' => $messaggio, 'campi' => []], $stato); // 1452: collocazione o stato inesistente
         }
     }
 

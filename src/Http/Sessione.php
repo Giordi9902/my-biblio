@@ -36,6 +36,28 @@ final class Sessione
         ];
     }
 
+    /**
+     * Riallinea la sessione alla riga dell'utente letta dal database a ogni richiesta: un cambio di
+     * ruolo vale subito, e un utente disattivato (o cancellato) torna anonimo senza aspettare il logout.
+     *
+     * @param array<string, mixed>|null $riga riga di UtenteRepository::trova(), null se l'utente non esiste più
+     */
+    public static function allinea(?array $riga): void
+    {
+        if (!isset($_SESSION['utente'])) {
+            return;
+        }
+        if ($riga === null || !(bool) $riga['attivo']) {
+            unset($_SESSION['utente']);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true); // la vecchia sessione autenticata non vale più
+            }
+            return;
+        }
+        $_SESSION['utente']['ruolo'] = $riga['ruolo'];
+        $_SESSION['utente']['nome'] = $riga['nome'];
+    }
+
     public static function esci(): void
     {
         $_SESSION = [];
